@@ -1,0 +1,61 @@
+# Datos del juego y material derivado (copyright del autor de Fighties): nunca se suben
+/work/
+/build/
+/data/
+/decomp/
+/extracted/
+/original/
+/ref/
+
+# Codigo traducido del juego, por si se genera fuera de work/
+atajos_juego.inc
+xl_*.c
+xl_decl.h
+*.pickle
+game.ios
+data.win
+
+# Arte del juego (icono y LiveArea personales)
+/runner/vita/sce_sys_personal/
+
+# Builds, paquetes y binarios
+**/build*/
+**/CMakeFiles/
+CMakeCache.txt
+.ninja_*
+*.vpk
+*.self
+*.elf
+*.velf
+*.exe
+*.dll
+*.so
+*.a
+*.o
+*.obj
+*.bin
+*.zip
+
+# Partidas, registros, capturas y perfiles
+*.dat
+*.sav
+*.log
+*.bmp
+*.jpg
+*.gcda
+gmon.out
+
+# Python
+__pycache__/
+*.pyc
+
+# Local y credenciales
+tools/local.env
+.env
+.env.*
+*.pem
+*.key
+.claude/
+.codex/
+.vs/
+.vscode/
