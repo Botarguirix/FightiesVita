@@ -114,11 +114,13 @@ Existe también Linux (362813, manifiesto 3220646162881039128: descarga 41,3 MB)
 - ⬜ Audio: 0,9-2,2 ms por frame (objetivo < 1 ms); falta oírlo
 - ⬜ Combate de 4 a la velocidad elegida, sin caídas
 - ⬜ Todos los modos y sesión de 60 minutos
-- 🖥️ Menú MODS (SELECT + L + R) con el estilo del juego: Wi-Fi, rendimiento, letra y tamaño. Probado con botones en Vita3K. ⬜ En la Vita
+- 🖥️ Menú MODS (SELECT + L + R) con el estilo del juego: Wi-Fi, rendimiento, letra y tamaño. ✅ (25-12, Vitas 73 y 76) Se abre y empareja las dos consolas
 
 ### 4 · Después del juego individual
 - 🖥️ Varios jugadores en red local, de 2 a 4, una consola por jugador. Se elige en MODS; el juego se reabre y las busca. Cuatro Vita3K: combate igual en todos (huellas y 0 píxeles distintos) y emparejamiento desde el menú con botones. Detalle: `_VitaComun/conocimiento/27_JUGAR_EN_RED_LOCAL.md`
-- ⬜ Red en las consolas (en espera: el usuario pidió no probar todavía; hará falta reservar 2-4 a la vez)
+- ✅ (25-12, Vitas 73 y 76, 444/222 MHz, mandos con guion automático) Dos consolas por Wi-Fi: se encuentran solas desde MODS y juegan un combate de 2 con huellas iguales y 0 píxeles distintos en 5 fotos. 59 pasos/s de media. Baja a 35-38 en el segundo en que se monta el escenario. Núcleo 0 al 50-65 %, los demás por debajo del 20 %; heap 59 MB; audio 0,7-2,3 ms por frame (objetivo < 1)
+- ✅ (25-12) Palanca desviada: la izquierda de la 76 marca 87 en reposo y movía sola el cursor. El port aprende el reposo de cada palanca. Versión `work/vsvita_red3.vpk`, instalada en la 73 y la 76
+- ⬜ Red con 3 y 4 Vitas, y partida con personas a los mandos
 - ⬜ Convertidor para PC y publicación sin nada del juego
 
 ## Cambios respecto al original

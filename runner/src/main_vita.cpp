@@ -681,9 +681,26 @@ int main(int, char**) {
                 int z = vs::rearTouchZone(touch.report[t].x, touch.report[t].y);
                 if (z == 1) g[6] = true; else if (z == 2) g[7] = true;
             }
-        auto axis = [](uint8_t v) { float f = (v - 128) / 127.f; return std::fabs(f) < 0.15f ? 0.f : std::max(-1.f, std::min(1.f, f)); };
-        game.in.gpAxis[0] = axis(pad.lx); game.in.gpAxis[1] = axis(pad.ly);
-        game.in.gpAxis[2] = axis(pad.rx); game.in.gpAxis[3] = axis(pad.ry);
+        // Centro de cada palanca: hay Vitas que en reposo no marcan 128 (una da 87) y movian solas el cursor. Quieta 0,5 s al
+        // arrancar, a menos de 60 del centro, es su reposo; despues solo se corrige si aparece un reposo mas cercano a 128.
+        static struct { int ref = -999, n = 0, c = 128; bool fijo = false; } pal[4];
+        auto axis = [&](int k, uint8_t v) {
+            auto& p = pal[k];
+            if (std::abs(v - p.ref) > 3) { p.ref = v; p.n = 0; } else p.n++;
+            if (p.n >= 30 && std::abs(p.ref - 128) <= 60 && (!p.fijo || std::abs(p.ref - 128) + 3 < std::abs(p.c - 128))) {
+                p.c = p.ref; p.fijo = true; if (std::abs(p.c - 128) > 12) vs::logf("[mando] palanca %d: en reposo marca %d en vez de 128; se corrige\n", k, p.c);
+            }
+            float f = v >= p.c ? (v - p.c) / (float)(255 - p.c) : (v - p.c) / (float)p.c;
+            return std::fabs(f) < 0.15f ? 0.f : std::max(-1.f, std::min(1.f, f));
+        };
+        game.in.gpAxis[0] = axis(0, pad.lx); game.in.gpAxis[1] = axis(1, pad.ly);
+        game.in.gpAxis[2] = axis(2, pad.rx); game.in.gpAxis[3] = axis(3, pad.ry);
+        if (!gGuion.empty()) {   // pruebas: las palancas de verdad no cuentan (una desviada mueve los menus), pero se apuntan
+            static int peor = 0; int d = std::max({std::abs(pad.lx - 128), std::abs(pad.ly - 128), std::abs(pad.rx - 128), std::abs(pad.ry - 128)});
+            if (d > peor + 8) { peor = d; vs::logf("[mando] palancas %d,%d %d,%d (centro 128) en el frame %d\n", pad.lx, pad.ly, pad.rx, pad.ry, game.frame); }
+            static const bool reales = [] { FILE* f = std::fopen("ux0:data/fighties/save/palancas", "rb"); if (f) std::fclose(f); return f != nullptr; }();
+            if (!reales) for (float& x : game.in.gpAxis) x = 0;
+        }
         {   // pantalla tactil: raton del editor de niveles
             SceTouchData tf{}; int n = sceTouchPeek(SCE_TOUCH_PORT_FRONT, &tf, 1) > 0 ? (int)tf.reportNum : 0;
             if (gGuionToque) { n = gGuionToque; tf.report[0].x = (short)(gGuionTx * 2); tf.report[0].y = (short)(gGuionTy * 2); }
