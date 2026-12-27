@@ -248,7 +248,7 @@ int main(int argc, char** argv) {
     }
     if (detSeed >= 0) { game.det = true; game.detSeed = (uint32_t)detSeed; }
     if (const char* rd = std::getenv("VS_RED")) {   // pruebas de red en el PC: "jugadores puerto ip:puerto[,ip:puerto] [retardo [perdida%]]"
-        static char peer[160] = ""; red_cfg c{}; c.data = 1; std::sscanf(rd, "%d %d %159s %d %d %u", &c.players, &c.port, peer, &c.delay, &c.loss, &c.id); c.peer = peer;
+        static char peer[160] = ""; red_cfg c{}; c.data = 1; std::sscanf(rd, "%d %d %159s %d %d %u", &c.players, &c.port, peer, &c.delay, &c.loss, &c.id); c.peer = peer; if (const char* q = std::getenv("VS_REDDATA")) c.data = (uint32_t)std::strtoul(q, nullptr, 0);   // firma de un VPK: para entrar en la partida de una Vita
         if (red_open(&c) < 0) { std::printf("red: puerto\n"); return 1; }
         char t[80]; while (!red_lobby(t, sizeof t)) SDL_Delay(5);
         game.enRed = game.det = true; game.detSeed = red_seed;

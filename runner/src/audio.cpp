@@ -35,6 +35,8 @@ struct Voice {
     OggVorbis_File vf; bool ogg = false; int oggCh = 2, oggRate = 44100;
     std::vector<int16_t> buf; size_t bufPos = 0; double frac = 0;
     std::string path;
+    uint8_t* mem = nullptr; size_t memN = 0, memPos = 0;   // ogg entero en memoria (lo lee el cargador): el mezclador no toca la tarjeta
+    Voice() = default; Voice(const Voice&) = delete; ~Voice() { std::free(mem); }
 };
 
 // gMx protege gVoices (hilo de audio + hilo principal). Sin std::mutex/shared_ptr: en la Vita no son seguros (sysmutex.h)
@@ -172,7 +174,22 @@ static const Pcm* requestWav(const std::string& path, bool& queued) {
 // Para repetir en bucle se vuelve a abrir desde el principio.
 static size_t oggRead(void* p, size_t s, size_t n, void* ds) { return std::fread(p, s, n, (FILE*)ds); }
 static int oggClose(void* ds) { return std::fclose((FILE*)ds); }
+static size_t memRead(void* p, size_t s, size_t n, void* ds) {
+    Voice& v = *(Voice*)ds; size_t b = std::min(s * n, v.memN - v.memPos); std::memcpy(p, v.mem + v.memPos, b); v.memPos += b; return s ? b / s : 0;
+}
+static const long kOggMem = 4 * 1024 * 1024;   // mas grande (o sin memoria): se lee del archivo, como antes
 static bool openOgg(Voice& v) {
+    if (!v.mem) if (FILE* f = std::fopen(v.path.c_str(), "rb")) {
+        std::fseek(f, 0, SEEK_END); long n = std::ftell(f); std::fseek(f, 0, SEEK_SET);
+        if (n > 0 && n <= kOggMem && (v.mem = (uint8_t*)std::malloc(n))) { v.memN = std::fread(v.mem, 1, n, f); if (v.memN != (size_t)n) { std::free(v.mem); v.mem = nullptr; } }
+        std::fclose(f);
+    }
+    if (v.mem) {
+        v.memPos = 0; ov_callbacks cb{memRead, nullptr, nullptr, nullptr};
+        if (ov_open_callbacks(&v, &v.vf, nullptr, 0, cb) != 0) return false;
+        vorbis_info* vi = ov_info(&v.vf, -1); v.oggCh = vi->channels; v.oggRate = (int)vi->rate; v.ogg = true;
+        return true;
+    }
     FILE* f = std::fopen(v.path.c_str(), "rb");
     if (!f) return false;
     std::setvbuf(f, nullptr, _IOFBF, 64 * 1024);
@@ -301,6 +318,26 @@ static bool nextFrame(Voice& v, float& l, float& r) {
     return true;
 }
 
+// Tramo sin cambio de tono ni de volumen: suma seguida (misma cuenta que nextFrame, muestra a muestra). Devuelve cuantos frames hizo; 0 = usar nextFrame
+static int mixTramo(Voice& v, float* a, int n) {
+    if (v.gainStep != 0) return 0;
+    const int16_t* d; int ch; size_t hay;
+    if (v.ogg) {
+        if (v.oggRate != kRate || v.pitch != 1 || v.frac != 0 || v.bufPos + v.oggCh > v.buf.size()) return 0;
+        ch = v.oggCh; d = v.buf.data() + v.bufPos; hay = (v.buf.size() - v.bufPos) / ch;
+    } else {
+        const Pcm& p = *v.pcm; size_t t = p.frames();
+        if (p.rate != kRate || v.pitch != 1 || v.pos >= t || v.pos != std::floor(v.pos)) return 0;
+        ch = p.ch; d = p.data + (size_t)v.pos * ch; hay = t - (size_t)v.pos;
+    }
+    if (ch > 2) return 0;
+    n = (int)std::min<size_t>(n, hay); const float g = v.gain;
+    if (ch == 1) for (int i = 0; i < n; i++) { float x = d[i] / 32768.f * g; a[i * 2] += x; a[i * 2 + 1] += x; }
+    else for (int i = 0; i < n * 2; i++) a[i] += d[i] / 32768.f * g;
+    if (v.ogg) v.bufPos += (size_t)n * ch; else v.pos += n;
+    return n;
+}
+
 void mix(int16_t* out, int frames) {
     static std::vector<float> acc; acc.assign(frames * 2, 0.f);
     // El candado solo se toma un momento para copiar la lista de voces y al final para limpiar. Antes se mezclaba
@@ -317,6 +354,7 @@ void mix(int16_t* out, int frames) {
         Voice& v = *vp;
         for (int i = 0; i < frames; i++) {
             if (v.done) break;   // stop() desde el hilo principal
+            if (int k = mixTramo(v, &acc[i * 2], frames - i)) { i += k - 1; continue; }
             float l, r;
             if (!nextFrame(v, l, r)) { v.done = true; break; }
             if (v.gainStep != 0) { v.gain += v.gainStep; if ((v.gainStep > 0 && v.gain >= v.target) || (v.gainStep < 0 && v.gain <= v.target)) { v.gain = v.target; v.gainStep = 0; } }

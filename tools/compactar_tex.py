@@ -4,7 +4,7 @@ import sys,os,struct,shutil,ctypes,numpy as np
 sys.path.insert(0,os.path.dirname(__file__))
 from alfa_paginas import lee,dds
 O,S=sys.argv[1:3]; os.makedirs(S+'/tex',exist_ok=True)
-Z=ctypes.CDLL(os.path.abspath('build/lz4/z.dll')); Z.comprime.restype=ctypes.c_size_t; Z.comprime.argtypes=[ctypes.c_char_p,ctypes.c_size_t,ctypes.c_char_p,ctypes.c_size_t]
+Z=ctypes.CDLL(os.environ.get('LZ4COMP') or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'build','pc','lz4comp.dll')); Z.comprime.restype=ctypes.c_size_t; Z.comprime.argtypes=[ctypes.c_char_p,ctypes.c_size_t,ctypes.c_char_p,ctypes.c_size_t]
 def guarda(k,w,h,fmt,b):
     cap=len(b)+len(b)//200+64; d=ctypes.create_string_buffer(cap); n=Z.comprime(b,len(b),d,cap); z=d.raw[:n]
     if not n or n>=len(b): n=0; z=b

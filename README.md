@@ -93,25 +93,31 @@ La imagen se rehace con `python -I tools/make_controls.py`.
 
 ### Compilar
 
-Necesitas Windows con MSYS2 (UCRT64: gcc, binutils, cmake, ninja, SDL2 y vorbis), Python 3 y VitaSDK en `C:/vitasdk`. En Git Bash:
+Necesitas Windows con MSYS2 (UCRT64: gcc, binutils, cmake, ninja, SDL2 y vorbis), Python 3 con numpy y VitaSDK en `C:/vitasdk`.
+En Git Bash, desde la carpeta del repositorio:
 
 ```bash
-export PATH=/c/msys64/ucrt64/bin:$PATH
-M=RUTA/Fighties.app/Contents                              # tu copia
-python tools/mixta/generar_logica.py $M/MacOS/Fighties    # lógica -> work/ (fuera de git)
-bash tools/mixta/compilar_pc.sh 4
-cmake -S runner -B build/pc -G Ninja && ninja -C build/pc
-build/pc/vsconv vsd $M/Resources/game.ios work/datos/vsdata
+export VITASDK=C:/vitasdk PATH=/c/vitasdk/bin:/c/msys64/ucrt64/bin:$PATH
+APP=RUTA/Fighties.app                                                   # tu copia de Mac
 
-export VITASDK=C:/vitasdk PATH=/c/vitasdk/bin:$PATH
-bash tools/mixta/compilar_vita.sh 4
+# 1. Datos del juego -> datos/fighties (se copia entera a ux0:data/)
+cmake -S runner -B build/pc -G Ninja
+ninja -C build/pc vsconv lz4comp
+python tools/convertir_datos.py $APP datos
+
+# 2. Lógica del juego -> work/mixta/gen (fuera de git)
+python tools/mixta/generar_logica.py $APP/Contents/MacOS/Fighties
+bash tools/mixta/compilar_vita.sh 4                                     # lo más largo
+
+# 3. VPK -> build/vita/vsvita.vpk (solo uso personal)
 cmake -S runner -B build/vita -G Ninja -DCMAKE_TOOLCHAIN_FILE=$VITASDK/share/vita.toolchain.cmake \
       -DMOMO_GML_PREBUILT=$PWD/build/gml_vita/libmomogml.a
-ninja -C build/vita                                        # build/vita/vsvita.vpk
+ninja -C build/vita
 ```
 
-Los `paths` y los shaders se sacan con `tools/mixta/exportar_paths.py` y `exportar_shaders.py`, y las texturas se compactan con
-`tools/compactar_tex.py`. Este proceso **no se ha probado de principio a fin en un PC limpio**.
+Para jugar en el PC (pruebas): `bash tools/mixta/compilar_pc.sh 4 && ninja -C build/pc vsrunner`.
+
+Los datos convertidos se han comparado con los que ya funcionan en la consola y son idénticos.
 
 La versión medida en la consola lleva además unos atajos de rendimiento derivados del juego, que no se publican. Sin ellos irá más
 lenta.

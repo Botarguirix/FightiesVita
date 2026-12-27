@@ -1,6 +1,6 @@
 # Fighties PS Vita: ROADMAP
 
-Actualizado: 25-12-2026. **Estado: repasado en Vita3K; en la Vita, título y combate de 3 a 60, con bajadas a 54. Lo nuevo del 25-12 (arranque, MODS, LiveArea y red) falta verlo en la consola.**
+Actualizado: 27-12-2026. **Estado: repasado en Vita3K; en la Vita, título y combate de 3 a 60, con bajadas a 54. Lo nuevo del 25-12 (arranque, MODS, LiveArea y red) falta verlo en la consola.**
 
 Leyenda: ✅ visto en la Vita · 🖥️ solo en PC (incluye Vita3K) · ⬜ pendiente · ⚠️ estimación sin medir
 
@@ -121,7 +121,11 @@ Existe también Linux (362813, manifiesto 3220646162881039128: descarga 41,3 MB)
 - ✅ (25-12, Vitas 73 y 76, 444/222 MHz, mandos con guion automático) Dos consolas por Wi-Fi: se encuentran solas desde MODS y juegan un combate de 2 con huellas iguales y 0 píxeles distintos en 5 fotos. 59 pasos/s de media. Baja a 35-38 en el segundo en que se monta el escenario. Núcleo 0 al 50-65 %, los demás por debajo del 20 %; heap 59 MB; audio 0,7-2,3 ms por frame (objetivo < 1)
 - ✅ (25-12) Palanca desviada: la izquierda de la 76 marca 87 en reposo y movía sola el cursor. El port aprende el reposo de cada palanca. Versión `work/vsvita_red3.vpk`, instalada en la 73 y la 76
 - ⬜ Red con 3 y 4 Vitas, y partida con personas a los mandos
-- ⬜ Convertidor para PC y publicación sin nada del juego
+- ✅ (25-12, Vitas 73 y 76) Dos VPK del mismo programa (`tools/dos_vpk.py`): **manual** (`work/fighties_manual.vpk`, icono «Fighties»), sin nada automático, y **pruebas** (`work/fighties_pruebas.vpk`, icono «Fighties Pruebas», FIGH00002), que admite guiones. Los dos usan los mismos datos. Instalados en la 73, la 76 y la 79; el manual abre a 60 y no se mueve solo. El de pruebas, 🖥️ Vita3K
+- 🖥️ (27-12) Sonido a la mitad de coste: la música se lee entera a memoria en el hilo cargador (≤ 1,3 MB) y se mezcla por bloques. Mismo combate en Vita3K, a partir del primer tramo: 0,44-1,00 → 0,28-0,42 ms por frame. Resultado idéntico byte a byte (`tools/prueba_audio.sh`). El primer tramo tras arrancar aún tiene un parón largo en Vita3K, antes y después del cambio. ⬜ Medir en la Vita: VPK `work/ab/despues.vpk`
+- ⬜ `tools/red_mixta.py` (Vitas y copias de PC en una partida): aún no ha conseguido juntar a los cuatro. Usarlo solo con el VPK de pruebas
+- 🖥️ (27-12) Conversor para PC en un paso (`tools/convertir_datos.py RUTA/Fighties.app SALIDA`): desde una copia limpia del repositorio da los mismos datos que usa la consola (170 archivos, solo cambia el texto de una marca). La lógica generada también es la misma, sin los tres atajos privados
+- ⬜ Publicación: conversor sin instalar MSYS2 ni VitaSDK, y decidir la licencia
 
 ## Cambios respecto al original
 - Láminas DXT1: en el PC cambia menos del 0,6 % de los puntos de la imagen y no se aprecia a simple vista. Para volver: `tex/` y `game.vsd` de `work/datos/vsdata`.

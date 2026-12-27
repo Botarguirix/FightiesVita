@@ -380,6 +380,9 @@ namespace vs { extern std::string gSaveDir; }   // debugtour.cpp
 //   FRAME boton BITS DURACION   (BITS de SceCtrl en decimal o 0x..: cruz 0x4000, abajo 0x40, start 0x8...)
 //   FRAME foto NOMBRE           -> save/NOMBRE.bmp (mitad de tamano)
 //   FRAME fin
+// El VPK de pruebas lleva app0:pruebas; en el manual no esta y ningun archivo de pruebas (guion, warp, entorno...) hace nada.
+static bool dePruebas() { static const bool v = [] { SceIoStat s; return sceIoGetstat("app0:pruebas", &s) >= 0; }(); return v; }
+static FILE* abrePrueba(const std::string& p) { return dePruebas() ? std::fopen(p.c_str(), "r") : nullptr; }
 struct Orden { int fr, tipo, dur; uint32_t bits; std::string nom; };
 static std::vector<Orden> gGuion;
 namespace vs { void ratonToque(bool uno, bool dos, float x, float y); }   // editor.cpp
@@ -387,7 +390,7 @@ static float gGuionTx = 0, gGuionTy = 0; static int gGuionToque = 0;   // "FRAME
 static int gPausados = 0;   // fotogramas con MODS abierto: el juego no avanza, pero el guion si
 static int gGuionSemilla = -1;   // "0 semilla N": el azar siempre igual, para comparar medidas
 static void guionLeer(const std::string& saveDir) {
-    FILE* f = std::fopen((saveDir + "/guion.txt").c_str(), "r"); if (!f) return;
+    FILE* f = abrePrueba(saveDir + "/guion.txt"); if (!f) return;
     char l[200], a[32], b[64];
     while (std::fgets(l, sizeof l, f)) {
         int fr, d = 6; b[0] = 0; int n = std::sscanf(l, "%d %31s %63s %d", &fr, a, b, &d); if (n < 2) continue;
@@ -492,10 +495,10 @@ int main(int, char**) {
     // application_surface despues de copiarla al reflejo de oWater (Post Draw de oMain): con 1, la segunda escena del mismo
     // frame esperaba a la GPU (~10 ms; 18-20 % de frames perdidos en rmCity01/02, rmCity10B, rmGarden02). Prueba:
     // save/escenasfbo con un numero (1..8) lo cambia.
-    if (FILE* ef = std::fopen((std::string(kRoot) + "/save/entorno").c_str(), "r")) {   // pruebas: lineas NOMBRE=valor como variables de entorno
+    if (FILE* ef = abrePrueba(std::string(kRoot) + "/save/entorno")) {   // pruebas: lineas NOMBRE=valor como variables de entorno
         char l[200]; while (std::fgets(l, sizeof l, ef)) { l[strcspn(l, "\r\n")] = 0; if (char* q = std::strchr(l, '=')) { *q = 0; setenv(l, q + 1, 1); } } std::fclose(ef); }
     int fboScenes = 4;
-    if (FILE* ef = std::fopen((std::string(kRoot) + "/save/escenasfbo").c_str(), "r")) { int v = 0; if (std::fscanf(ef, "%d", &v) == 1 && v >= 1 && v <= 8) fboScenes = v; std::fclose(ef); }
+    if (FILE* ef = abrePrueba(std::string(kRoot) + "/save/escenasfbo")) { int v = 0; if (std::fscanf(ef, "%d", &v) == 1 && v >= 1 && v <= 8) fboScenes = v; std::fclose(ef); }
     vglSetupRenderTargetScenesNum(1, (uint8_t)fboScenes);
     vglInitExtended(0, 960, 544, 16 * 1024 * 1024, SCE_GXM_MULTISAMPLE_NONE);
     bootMark("vgl ok");
@@ -542,7 +545,7 @@ int main(int, char**) {
     vs::gYycExe = root + "/Fighties";   // ejecutable de Mac (logica YYC traducida en el VPK; de aqui se leen sus datos)
     vs::gLangDirs = {root + "/lang", "app0:lang"};   // traduccion: ux0:data/valdis/lang (para probar) o la del VPK
     if (sceIoGetstat(vs::gYycExe.c_str(), &st) < 0) { showError("Falta el ejecutable de Mac de Fighties en\nux0:data/fighties/Fighties"); sceKernelExitProcess(0); return 0; }
-    { SceIoStat sst; if (sceIoGetstat((saveDir + "/sinatajos").c_str(), &sst) >= 0) vs::gYycSinAtajos = true; }   // atajos nativos desactivados (comparar)
+    { SceIoStat sst; if (dePruebas() && sceIoGetstat((saveDir + "/sinatajos").c_str(), &sst) >= 0) vs::gYycSinAtajos = true; }   // atajos nativos desactivados (comparar)
     if (vs::testFileExists(saveDir, "sincachefog")) setenv("VS_SINCACHEFOG", "1", 1);   // comparar: barreras de jefe sin repetir los quads grabados
     const std::string saveMia = saveDir;
     if (redArranque(dataDir, root + "/save_red")) { game.enRed = game.det = true; game.detSeed = red_seed; saveDir = root + "/save_red"; }
@@ -562,7 +565,7 @@ int main(int, char**) {
     logf("[arranque] game.vsd: lectura %.0f ms, analisis %.0f ms\n", vs::gVsdReadMs, vs::gVsdParseMs);
     if (vs::testFileExists(saveDir, "yycperfil")) {   // Momodora: perfilador de la logica traducida; un numero dentro = umbral de "evento lento" en us
         vs::gYycPerf = true;
-        if (FILE* f = std::fopen(vs::testFilePath(saveDir, "yycperfil").c_str(), "r")) { double v = 0; if (std::fscanf(f, "%lf", &v) == 1 && v >= 100) vs::gYycLentoUs = v; std::fclose(f); }
+        if (FILE* f = abrePrueba(vs::testFilePath(saveDir, "yycperfil"))) { double v = 0; if (std::fscanf(f, "%lf", &v) == 1 && v >= 100) vs::gYycLentoUs = v; std::fclose(f); }
     }
     if (vs::testFileExists(saveDir, "prof")) game.prof = true; // perfilador: crea el archivo save/prof
     if (vs::testFileExists(saveDir, "profphase")) { game.prof = true; vs::gProfPhaseOnly = true; } // fases + scripts con AOT
@@ -580,7 +583,7 @@ int main(int, char**) {
     // Opcional "SALA FRAMES DESTINO X Y": 30 frames despues de llegar a DESTINO pone al jugador en (X, Y) (23-11: subir al tren)
     struct Warp { std::string from; int delay; std::string to; double x = -1, y = -1; int posAt = -1; };
     std::vector<Warp> warps;
-    if (FILE* wf = std::fopen((saveDir + "/warp.txt").c_str(), "r")) {
+    if (FILE* wf = abrePrueba(saveDir + "/warp.txt")) {
         char line[512];
         while (std::fgets(line, sizeof line, wf)) {
             char a[128], c[128]; int dl; double x, y;
@@ -627,7 +630,7 @@ int main(int, char**) {
     uint64_t sampDumpAt = 0;
     {
         SceIoStat sst;
-        if (sceIoGetstat((saveDir + "/sampler").c_str(), &sst) >= 0) {
+        if (dePruebas() && sceIoGetstat((saveDir + "/sampler").c_str(), &sst) >= 0) {
             gSampGame = &game; gSampCode.assign(game.d.codes.size(), 0); gSampFnH.assign(game.d.functions.size(), 0);
             for (int q = 0; q < 2; q++) { gSampYs[q].assign(vs::yycFnNum(), 0); gSampYt[q].assign(vs::yycFnNum(), 0); }
             SceUID st = sceKernelCreateThread("vs_sampler", samplerThread, 0x10000100, 0x4000, 0, SCE_KERNEL_CPU_MASK_USER_2, nullptr);
@@ -698,7 +701,7 @@ int main(int, char**) {
         if (!gGuion.empty()) {   // pruebas: las palancas de verdad no cuentan (una desviada mueve los menus), pero se apuntan
             static int peor = 0; int d = std::max({std::abs(pad.lx - 128), std::abs(pad.ly - 128), std::abs(pad.rx - 128), std::abs(pad.ry - 128)});
             if (d > peor + 8) { peor = d; vs::logf("[mando] palancas %d,%d %d,%d (centro 128) en el frame %d\n", pad.lx, pad.ly, pad.rx, pad.ry, game.frame); }
-            static const bool reales = [] { FILE* f = std::fopen("ux0:data/fighties/save/palancas", "rb"); if (f) std::fclose(f); return f != nullptr; }();
+            static const bool reales = [] { FILE* f = abrePrueba("ux0:data/fighties/save/palancas"); if (f) std::fclose(f); return f != nullptr; }();
             if (!reales) for (float& x : game.in.gpAxis) x = 0;
         }
         {   // pantalla tactil: raton del editor de niveles

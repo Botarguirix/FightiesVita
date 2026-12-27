@@ -11,7 +11,7 @@ ${SINMUESTREO:+timeout 60 \$A fs move --yes \$R/save/sampler \$R/save/sampler_of
 ${MUESTREO:+timeout 60 \$A fs upload --yes --overwrite $P/work/guion_medir.txt \$R/save/sampler | ok}
 timeout 400 \$A fs upload --yes $P/$1 \$R/$2.vpk | ok
 timeout 400 \$A app install --yes \$R/$2.vpk --timeout 300 | ok
-timeout 60 \$A app launch FIGH00001 | ok
+timeout 60 \$A app launch FIGH00002 | ok
 sleep ${ESPERA:-88}
 # la sesion del agente se descuelga a veces con el juego abierto (UNKNOWN_CA): reconectar, sin emparejar
 for k in 1 2 3 4 5 6 7 8; do r=\$(timeout 25 \$A system snapshot 2>&1); echo "\$r" | grep -q '"kind":"none"' && break; echo "\$r" | grep -q '"foreground"' || { timeout 60 \$A session connect 2>&1 | grep -o "Session accepted"; }; sleep 4; done

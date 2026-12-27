@@ -87,7 +87,7 @@ static uint32_t ip_of(const char *s) { return inet_addr(s); }
 static void sk_close(void) { if (sk != INVALID_SOCKET) closesocket(sk); sk = INVALID_SOCKET; }
 static int sk_open(void) {
     WSADATA w; WSAStartup(MAKEWORD(2, 2), &w); sk = socket(AF_INET, SOCK_DGRAM, 0); u_long nb = 1; ioctlsocket(sk, FIONBIO, &nb);
-    struct sockaddr_in a; memset(&a, 0, sizeof a); a.sin_family = AF_INET; a.sin_port = htons((uint16_t)cf.port); a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);  /* el arnes de PC es solo para pruebas: no se asoma a la red */
+    struct sockaddr_in a; memset(&a, 0, sizeof a); a.sin_family = AF_INET; a.sin_port = htons((uint16_t)cf.port); a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);  /* el arnes de PC es solo para pruebas: no se asoma a la red */ if (const char *q = getenv("VS_REDLAN")) a.sin_addr.s_addr = inet_addr(q);  /* salvo tools/red_mixta.py, para jugar contra una Vita */
     if (bind(sk, (struct sockaddr *)&a, sizeof a)) { rlog("red: bind %d\n", WSAGetLastError()); sk_close(); return -1; } return 0;
 }
 static int sk_send(addr_t d, const void *p, int n) { struct sockaddr_in a; memset(&a, 0, sizeof a); a.sin_family = AF_INET; a.sin_port = d.port; a.sin_addr.s_addr = d.ip; return sendto(sk, (const char*)p, n, 0, (struct sockaddr *)&a, sizeof a); }
