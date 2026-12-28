@@ -951,14 +951,14 @@ static void sbAdd(uint32_t sb, const char* s, uint32_t n) {
 }
 IMPL(E__ZN12YYStrBuilderlsEPKc) { uint32_t s = ARG(1); if (s) sbAdd(ARG(0), (const char*)gmem + s, (uint32_t)strlen((const char*)gmem + s)); ret32(c, ARG(0)); }
 IMPL(E__ZN12YYStrBuilderlsERK8YYRValue) { std::string t = rstr(ARG(1)); sbAdd(ARG(0), t.c_str(), (uint32_t)t.size()); ret32(c, ARG(0)); }
-// extensiones (Steam, Twitch...): el numero es el id de la funcion en EXTN
-static std::unordered_map<int, std::string> gExtFn; static std::unordered_set<int> gExtTxt;
+// extensiones (Steam, Twitch...)
+static std::unordered_set<std::string> gExtTxt;   // las que devuelven texto
 IMPL(E__Z27YYGML_CallExtensionFunctionP9CInstanceS0_R8YYRValueiiPPS1_) {
     uint32_t res = ARG(2), args = ARG(5); int argc = (int)ARG(3), id = (int)ARG(4);
-    auto it = gExtFn.find(id); const char* nm = it != gExtFn.end() ? it->second.c_str() : "extension?";
+    const char* nm = id >= 0 && id < (int)gLegacyName.size() ? gLegacyName[id].c_str() : "extension?";   // el numero sale de g_FUNC_*, que rellena este runner: es su indice, no el de EXTN
     std::vector<Value> av; for (int k = 0; k < argc; k++) av.push_back(toValue(LD32(args + 4 * k)));
-    noteCall(nm); BuiltinFn f = it != gExtFn.end() ? findBuiltin(it->second) : nullptr;
-    if (!f) { warn1("extension " + std::to_string(id) + " " + nm + ": sin equivalente"); outValue(res, gExtTxt.count(id) ? Value::str("") : Value(0.0)); }
+    noteCall(nm); BuiltinFn f = id >= 0 && id < (int)gLegacyFn.size() ? gLegacyFn[id] : nullptr;
+    if (!f) { warn1("extension " + std::to_string(id) + " " + nm + ": sin equivalente"); outValue(res, gExtTxt.count(nm) ? Value::str("") : Value(0.0)); }
     else outValue(res, callBuiltin(nm, f, hostOf(ARG(0)), hostOf(ARG(1)), av));
     ret32(c, res);
 }
@@ -1195,7 +1195,7 @@ bool yycInit(Game& g, std::string& err) {
     logf("[yyc] imagen cargada; funciones traducidas %d; variables integradas YYC %d (en el runner %d); g_Vars %d; g_Funcs %d (resueltas %d)\n",
          XL_N, (int)yyb.size(), nsup, nv, nf, nfOk);
     checkYYG();
-    if (FILE* fe = fopen((g.dataDir + "/ext.tsv").c_str(), "r")) { int id, rt; char nm[128]; while (fscanf(fe, "%d %d %127s", &id, &rt, nm) == 3) { gExtFn[id] = nm; if (rt == 1) gExtTxt.insert(id); } fclose(fe); }
+    if (FILE* fe = fopen((g.dataDir + "/ext.tsv").c_str(), "r")) { int id, rt; char nm[128]; while (fscanf(fe, "%d %d %127s", &id, &rt, nm) == 3) if (rt == 1) gExtTxt.insert(nm); fclose(fe); }
     gOn = true;
     gMomoDraw = true;
     gWinW = 960; gWinH = 544;   // la ventana del juego es la pantalla de la Vita, sin estirar

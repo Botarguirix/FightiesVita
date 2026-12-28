@@ -1425,7 +1425,8 @@ void placeGridQuery(const void* G, double l, double t, double r, double b, std::
     stepGridQuery(*(const StepGrid*)G, l, t, r, b, 0, out);
 }
 
-void Game::step() {
+void salaFrame(); void salaFin();   // lobby.cpp
+void Game::step() { salaFrame(); struct Fin { ~Fin() { salaFin(); } } finSala;
     frame++;
     gpuDbgMark("inicio del paso");
     if (gProfPhaseOnly && prof && !gProfLight) gSlowFnWatch = 1 << 30;   // acumula por script/funcion todo el rato

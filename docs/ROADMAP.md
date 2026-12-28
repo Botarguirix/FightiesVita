@@ -46,7 +46,7 @@ Existe también Linux (362813, manifiesto 3220646162881039128: descarga 41,3 MB)
 - 🖥️ Lógica medida: 59 funciones directas del motor y 140 por nombre
 
 ### 1 · En el PC
-- 🖥️ Datos convertidos y lógica traducida: 2364 funciones, ninguna pendiente (sin el modo en línea de Steam)
+- 🖥️ Datos convertidos y lógica traducida: 2364 funciones, ninguna pendiente
 - 🖥️ Logo, portada, menú principal, opciones de versus y arcade, selección de personaje, tutorial
 - 🖥️ Combate de arcade completo contra la máquina (3 vidas) hasta la pantalla de resultados, sin fallos en 9000 fotogramas
 - 🖥️ Imagen a 960×540 (la mitad exacta de la original), centrada en los 960×544 de la Vita
@@ -120,11 +120,17 @@ Existe también Linux (362813, manifiesto 3220646162881039128: descarga 41,3 MB)
 - 🖥️ Varios jugadores en red local, de 2 a 4, una consola por jugador. Se elige en MODS; el juego se reabre y las busca. Cuatro Vita3K: combate igual en todos (huellas y 0 píxeles distintos) y emparejamiento desde el menú con botones. Detalle: `_VitaComun/conocimiento/27_JUGAR_EN_RED_LOCAL.md`
 - ✅ (25-12, Vitas 73 y 76, 444/222 MHz, mandos con guion automático) Dos consolas por Wi-Fi: se encuentran solas desde MODS y juegan un combate de 2 con huellas iguales y 0 píxeles distintos en 5 fotos. 59 pasos/s de media. Baja a 35-38 en el segundo en que se monta el escenario. Núcleo 0 al 50-65 %, los demás por debajo del 20 %; heap 59 MB; audio 0,7-2,3 ms por frame (objetivo < 1)
 - ✅ (25-12) Palanca desviada: la izquierda de la 76 marca 87 en reposo y movía sola el cursor. El port aprende el reposo de cada palanca. Versión `work/vsvita_red3.vpk`, instalada en la 73 y la 76
+- 🖥️ (27-12) **Modo ONLINE del propio juego** (VERSUS y SURVIVAL > ONLINE > CREATE / JOIN) por Wi-Fi local, sin MODS y sin reabrir. `runner/src/lobby.cpp` hace de Steam; el anfitrión simula y manda el estado. PC: combates de 2, 3 y 4 con todos moviéndose, 5 % de pérdida, SURVIVAL de 2, y salida del anfitrión (aviso y vuelta al menú). Vita3K: combates de 2 y 4
+  - Vita3K, dos copias, combate: 55-61 FPS en la primera prueba y 44-62 en la última, con otra carga del PC sin medir; heap 49 MB, audio 0,27-0,34 ms por frame. Con cuatro copias el PC se satura y los FPS no valen
+  - Envíos agrupados por paso: con 3 jugadores en PC, de 14 envíos por paso a unos 160 por segundo
+  - ⬜ En la Vita: encontrarse solas, nombre de la consola en la lista, aviso sin Wi-Fi y coste de los envíos. ⬜ Fin de un combate completo y revancha. ⬜ Decidir si se quita el Wi-Fi de MODS
+  - Pruebas: `tools/sala_pc.py` y `tools/sala_v3k.py`
 - ⬜ Red con 3 y 4 Vitas, y partida con personas a los mandos
 - ✅ (25-12, Vitas 73 y 76) Dos VPK del mismo programa (`tools/dos_vpk.py`): **manual** (`work/fighties_manual.vpk`, icono «Fighties»), sin nada automático, y **pruebas** (`work/fighties_pruebas.vpk`, icono «Fighties Pruebas», FIGH00002), que admite guiones. Los dos usan los mismos datos. Instalados en la 73, la 76 y la 79; el manual abre a 60 y no se mueve solo. El de pruebas, 🖥️ Vita3K
 - 🖥️ (27-12) Sonido a la mitad de coste: la música se lee entera a memoria en el hilo cargador (≤ 1,3 MB) y se mezcla por bloques. Mismo combate en Vita3K, a partir del primer tramo: 0,44-1,00 → 0,28-0,42 ms por frame. Resultado idéntico byte a byte (`tools/prueba_audio.sh`). El primer tramo tras arrancar aún tiene un parón largo en Vita3K, antes y después del cambio. ⬜ Medir en la Vita: VPK `work/ab/despues.vpk`
 - ⬜ `tools/red_mixta.py` (Vitas y copias de PC en una partida): aún no ha conseguido juntar a los cuatro. Usarlo solo con el VPK de pruebas
 - 🖥️ (27-12) Conversor para PC en un paso (`tools/convertir_datos.py RUTA/Fighties.app SALIDA`): desde una copia limpia del repositorio da los mismos datos que usa la consola (170 archivos, solo cambia el texto de una marca). La lógica generada también es la misma, sin los tres atajos privados
+- 🖥️ (27-12) VPK compilado entero desde una copia limpia, siguiendo los pasos del README: en Vita3K arranca y juega un combate de 3 a ~60 FPS; heap 49 MB, audio 0,23-0,33 ms por frame. Prueba cortada a los 100 s, sin llegar a los resultados
 - ⬜ Publicación: conversor sin instalar MSYS2 ni VitaSDK, y decidir la licencia
 
 ## Cambios respecto al original

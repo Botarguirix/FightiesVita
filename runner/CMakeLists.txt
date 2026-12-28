@@ -33,7 +33,7 @@ set(CORE_SRC
     src/fn_core.cpp src/fn_draw.cpp src/fn_audio.cpp src/particles.cpp
     src/gfx.cpp src/audio.cpp src/bgio.cpp
     src/convert.cpp src/convert_vsd.cpp src/stbimpl.cpp src/debugtour.cpp src/lang.cpp src/bossrush.cpp src/logros.cpp src/modos.cpp src/vaot.cpp
-    src/yyc.cpp src/fn_momo.cpp src/fn_fight.cpp src/editor.cpp src/red.cpp)
+    src/yyc.cpp src/fn_momo.cpp src/fn_fight.cpp src/editor.cpp src/red.cpp src/lobby.cpp)
 # Solo los usa el hilo principal: sus "static" de funcion no necesitan candado (en la Vita, una barrera de memoria en cada uso)
 if(VITA)
     set_source_files_properties(src/yyc.cpp src/runtime.cpp src/fn_core.cpp src/fn_draw.cpp src/fn_momo.cpp src/fn_fight.cpp PROPERTIES COMPILE_OPTIONS "-fno-threadsafe-statics")
@@ -105,7 +105,7 @@ if(VITA)
         vitaGL vitashark SceShaccCgExt mathneon taihen_stub SceShaccCg_stub
         vorbisfile vorbis ogg z
         SceKernelDmacMgr_stub SceCommonDialog_stub SceGxm_stub SceDisplay_stub SceSysmodule_stub SceAppMgr_stub
-        SceNet_stub SceNetCtl_stub SceCtrl_stub SceTouch_stub ScePvf_stub SceAudio_stub ScePower_stub SceRtc_stub SceLibKernel_stub SceIofilemgr_stub
+        SceNet_stub SceNetCtl_stub SceAppUtil_stub SceCtrl_stub SceTouch_stub ScePvf_stub SceAudio_stub ScePower_stub SceRtc_stub SceLibKernel_stub SceIofilemgr_stub
         pthread m c)
     vita_create_self(eboot.bin vsvita UNSAFE)
     # Icono y LiveArea: con arte del juego (tools/make_livearea_personal.py, carpeta ignorada por git) si existe; si no, sin LiveArea
