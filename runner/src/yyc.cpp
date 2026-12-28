@@ -1005,7 +1005,7 @@ bool yycGlobalGet(int slot, double& v) {
 bool yycGlobalSet(int slot, double v) { if (!gGlobalBlk || slot < 0) return false; rsetReal(varRef(gGlobalBlk, (uint32_t)slot), v); return true; }
 struct AtajoDef { const char* name; NativeFn f; int obj; const char* objName; };
 double spriteRadio(const Game& g, int spr); void drawSpriteFrameRapido(Game& g, int spr, double sub, double x, double y, double xs, double ys, double rot, uint32_t col, double alpha); void geomTouchObj(int obj); extern uint64_t gGeomEpoch;   // fn_draw.cpp, runtime.cpp
-#if __has_include("atajos_juego.inc")
+#if !defined(FV_PUBLICO) && __has_include("atajos_juego.inc")
 #include "atajos_juego.inc"   // atajos de eventos del juego: derivado del juego, solo uso personal (no esta en el repositorio)
 #else
 static const AtajoDef* const kAtajosJuego = nullptr; static const int kNumAtajosJuego = 0; static void initAtajosJuego() {}

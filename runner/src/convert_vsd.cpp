@@ -420,7 +420,9 @@ bool convertVsd(const std::string& dataWin, const std::string& outDir, std::stri
         if (!ins[c].empty()) o.raw(ins[c].data(), ins[c].size() * sizeof(VIns));
     }
     o.u32((uint32_t)varNames.size()); for (auto& n : varNames) o.str(n);
+#ifndef CONVERSOR
     std::fprintf(stderr, "codigo: %zu entradas, %zu variables, %zu doubles, opcodes desconocidos=%d\n", codePtr.size(), varNames.size(), dbl.size(), unknownOps);
+#endif
     // liberar ya la memoria del codigo (la Vita tiene poca): vectores y el chunk CODE
     std::vector<std::vector<VIns>>().swap(ins); std::vector<std::vector<uint32_t>>().swap(insAddr);
     std::vector<uint32_t>().swap(allAddr); std::vector<std::pair<uint32_t, uint32_t>>().swap(allRef);

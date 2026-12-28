@@ -1,15 +1,15 @@
-# Checkpoint (27-12-2026)
+# Checkpoint (28-12-2026)
 
-**En curso:** adaptar el traductor directo de Rivals (`../RivalsVita/tools/directo`, solo leer; se copia aquí) y medir su velocidad. No hay consolas reservadas.
+**En curso:** convertidor de un solo archivo, `build/conversor/FightiesConversor.exe` (0.2.0-alpha, publicado). Su VPK
+ya se ha visto en la 73. Falta el VPK que se convierte solo y bajar el dibujo en combates cargados. No hay consolas reservadas.
 
 - **Versión:** 0.1.0-alpha. En GitHub va solo el convertidor; el VPK lleva lógica traducida y es personal.
 - **Copias personales en este PC** (ignoradas por git): `work/fighties_manual.vpk` (la de jugar, con ONLINE), `work/fighties_pruebas.vpk` y el
   zip para otra Vita en `build/zip_vita/`.
 - **En las consolas:** el «Fighties» normal de la 73, la 76 y la 79 es la versión anterior, sin ONLINE ni el sonido nuevo. «Fighties Pruebas»
   está al día en la 73 y la 79.
-- **Restos en `ux0:data/fighties/save/` de la 73 y la 79:** fotos `r01`–`r05.bmp`, `guion_12272059.off` y, solo en la 73,
-  `prueba_12272059.sav`. Quitarlos cuando haya turno.
-- **Sin probar en la Vita:** combate de 4, todos los modos, sesión de 60 minutos, oír el sonido, combate en línea hasta el final.
+- **Restos en `ux0:data/fighties/save/` de la 79:** fotos `r01`–`r05.bmp` y `guion_12272059.off`. La 73 quedó limpia el 28-12.
+- **Sin probar en la Vita:** todos los modos, sesión de 60 minutos, oír el sonido, combate en línea hasta el final.
 
 ## Pendiente en la consola
 1. Antes de tocar una consola: turno en VitaTurnos y permiso del usuario.

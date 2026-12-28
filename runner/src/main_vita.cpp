@@ -388,6 +388,7 @@ static std::vector<Orden> gGuion;
 namespace vs { void ratonToque(bool uno, bool dos, float x, float y); }   // editor.cpp
 static float gGuionTx = 0, gGuionTy = 0; static int gGuionToque = 0;   // "FRAME toque X,Y[,2] DUR": uno o dos dedos en la pantalla
 static int gPausados = 0;   // fotogramas con MODS abierto: el juego no avanza, pero el guion si
+static int gGuionHuella = 0;   // "0 huella N": cada N pasos, el resumen del estado al registro (comparar dos versiones)
 static int gGuionSemilla = -1;   // "0 semilla N": el azar siempre igual, para comparar medidas
 static void guionLeer(const std::string& saveDir) {
     FILE* f = abrePrueba(saveDir + "/guion.txt"); if (!f) return;
@@ -398,6 +399,8 @@ static void guionLeer(const std::string& saveDir) {
         else if (!std::strcmp(a, "foto")) gGuion.push_back({fr, 1, 0, 0, b});
         else if (!std::strcmp(a, "toque")) gGuion.push_back({fr, 3, d, 0, b});
         else if (!std::strcmp(a, "semilla")) gGuionSemilla = std::atoi(b);
+        else if (!std::strcmp(a, "huella")) gGuionHuella = std::atoi(b);
+        else if (!std::strcmp(a, "vuelca")) setenv("VS_HASHDUMP", b, 1);   // el estado de cada instancia en ese paso
         else if (!std::strcmp(a, "fin")) gGuion.push_back({fr, 2, 0, 0, ""});
     }
     std::fclose(f); vs::logf("[guion] %d ordenes%c", (int)gGuion.size(), 10);
@@ -735,6 +738,7 @@ int main(int, char**) {
             vs::debugTourBeforeStep(game);
             gSampPhase = 1;
             game.step();
+            if (gGuionHuella > 0 && game.frame % gGuionHuella == 0) vs::logf("[huella] %d %016llx%c", game.frame, (unsigned long long)game.stateHash(), 10);
         }
         uint64_t t1 = sceKernelGetProcessTimeWide();
         gfx::setScreen(960, 544, gWinW, gWinH);
