@@ -10,6 +10,7 @@
 #include <cstring>
 #include <zlib.h>
 #include "datos.h"
+#include "imagenes.h"
 #include "version.inc"   // VERSION y SHA_EBOOT (haz.sh)
 typedef std::vector<uint8_t> Oct; typedef std::string Txt;
 static bool pausa = true; static FILE* reg; static DWORD t0;
@@ -66,17 +67,33 @@ static Txt busca() {   // donde lo deja la consola de Steam (download_depot)
 
 static const char LEE[] = "\xEF\xBB\xBF" "FIGHTIES EN PS VITA " VERSION " - TU COPIA PERSONAL / YOUR PERSONAL COPY\r\n\r\n"
     "Sale de tu copia de Steam y lleva codigo y archivos del juego: NO la compartas.\r\n\r\n"
+    "%s\r\n\r\n"
     "1. En la Vita: HENkaku/Enso, VitaShell y ur0:data/libshacccg.suprx.\r\n2. Copia la carpeta  data  de aqui dentro de  ux0:  (queda ux0:data/fighties).\r\n"
     "   Tus partidas estan en ux0:data/fighties/save: no borres esa carpeta al actualizar.\r\n3. Copia FightiesVita.vpk a la Vita e instalalo con VitaShell.\r\n\r\n---\r\n\r\n"
     "It contains game code and files: DO NOT share it.\r\n1. On the Vita: HENkaku/Enso, VitaShell and ur0:data/libshacccg.suprx.\r\n2. Copy the  data  folder into  ux0:  (keep ux0:data/fighties/save when updating).\r\n3. Install FightiesVita.vpk with VitaShell.\r\n";
 
+// Imagenes propias (opcionales) para el icono y la LiveArea: carpeta "imagenes" junto al programa o --imagenes CARPETA
+static Txt ponImagenes(std::vector<Ent>& z, const Txt& dir) {
+    static const struct { const char* n; const char* dentro; int w, h; } I[] = {{"icon0", "sce_sys/icon0.png", 128, 128}, {"pic0", "sce_sys/pic0.png", 960, 544},
+        {"bg", "sce_sys/livearea/contents/bg.png", 840, 500}, {"startup", "sce_sys/livearea/contents/startup.png", 280, 158}};
+    const char* const PLANTILLA = "sce_sys/livearea/contents/template.xml"; Txt ruta[4], puestas;
+    for (int i = 0; i < 4; i++) for (const char* x : {".png", ".jpg", ".jpeg"}) if (ruta[i].empty() && hay(dir + "/" + I[i].n + x)) ruta[i] = dir + "/" + I[i].n + x;
+    bool area = !ruta[2].empty() && !ruta[3].empty();
+    if (!area && (!ruta[2].empty() || !ruta[3].empty())) di("\n  Aviso: la LiveArea necesita las dos imagenes, bg y startup; con una sola no se pone.\n");
+    Ent t; for (size_t k = 0; k < z.size(); k++) if (z[k].n == PLANTILLA) { t = z[k]; z.erase(z.begin() + (long long)k); break; }
+    for (int i = 0; i < 4; i++) { if (ruta[i].empty() || (i >= 2 && !area)) continue; z.push_back({I[i].dentro, imagenVita(leeArchivo(ruta[i]), I[i].w, I[i].h)}); puestas += puestas.empty() ? "" : ", "; puestas += I[i].n; }
+    if (area) z.push_back(t);
+    return puestas;
+}
+
 static void corre(int n, char** v) {
-    Txt dado, sal; for (int i = 1; i < n; i++) { if (!strcmp(v[i], "--sin-pausa")) pausa = false; else if (!strcmp(v[i], "--salida") && i + 1 < n) sal = v[++i]; else dado = v[i]; }
+    Txt dado, sal, img; for (int i = 1; i < n; i++) { if (!strcmp(v[i], "--sin-pausa")) pausa = false; else if (!strcmp(v[i], "--salida") && i + 1 < n) sal = v[++i]; else if (!strcmp(v[i], "--imagenes") && i + 1 < n) img = v[++i]; else dado = v[i]; }
     di("\n  Fighties para PS Vita - convertidor " VERSION "\n  Usa la edicion de Mac de tu copia de Steam. No descarga ni envia nada. El resultado es solo para ti.\n\n");
     Txt c = dado.empty() ? busca() : contenido(dado);
     while (c.empty()) { if (!pausa) throw Aviso{"No encuentro el juego (edicion de Mac)."};
         di("  No encuentro la edicion de Mac del juego (la de Windows no sirve).\n  Arrastra aqui la carpeta Fighties.app y pulsa Intro:\n  > "); char l[1024]; if (!fgets(l, sizeof l, stdin)) throw Aviso{"No encuentro el juego (edicion de Mac)."}; l[strcspn(l, "\r\n")] = 0; char* q = l; while (*q == ' ' || *q == '"') q++; c = contenido(q); }
-    char f[1024]; if (_fullpath(f, c.c_str(), sizeof f)) c = f; for (char& x : c) if (x == '\\') x = '/';
+    char f[1024]; if (img.empty()) { GetModuleFileNameA(nullptr, f, sizeof f); img = f; img = img.substr(0, img.find_last_of("\\/")) + "/imagenes"; } else if (!hay(img)) throw Aviso{"No encuentro la carpeta de imagenes: " + img};
+    if (_fullpath(f, c.c_str(), sizeof f)) c = f; for (char& x : c) if (x == '\\') x = '/';
     if (sal.empty()) { GetModuleFileNameA(nullptr, f, sizeof f); sal = f; sal = sal.substr(0, sal.find_last_of("\\/")) + "/Fighties para la Vita"; } else if (_fullpath(f, sal.c_str(), sizeof f)) sal = f;
     for (char& x : sal) if (x == '\\') x = '/'; _mkdir(sal.c_str()); reg = fopen((sal + "/registro.txt").c_str(), "w"); if (!reg) throw Aviso{"No se puede escribir en " + sal};
     di("  Juego:   %s\n  Salida:  %s\n\n", c.c_str(), sal.c_str()); ULARGE_INTEGER l; if (GetDiskFreeSpaceExA(sal.c_str(), &l, nullptr, nullptr) && l.QuadPart < 300ull << 20) throw Aviso{"Hacen falta 300 MB libres en el disco."};
@@ -94,9 +111,13 @@ static void corre(int n, char** v) {
     Logica L = traduceLogica(exe, [](float x) { av(4, x); });
     for (auto& e : z) if (e.n == "eboot.bin") { rellenaHueco(e.d, L); Txt s = sha256(e.d); if (reg) fprintf(reg, "programa %s\n", s.c_str()); if (*SHA_EBOOT && s != SHA_EBOOT) throw Aviso{"El resultado no es el esperado. Vuelve a intentarlo."}; puesto = true; }
     if (!puesto) throw Aviso{"El programa esta dañado: descargalo otra vez."};
+    const Txt puestas = ponImagenes(z, img);
+    const Txt lleva = "Tu VPK lleva: el motor, la logica del juego traducida de tu copia y las letras libres.\r\n"
+        "Imagenes tuyas: " + (puestas.empty() ? Txt("ninguna (icono y LiveArea de serie de la Vita)") : puestas) + ".\r\n"
+        "No lleva las dos aceleraciones privadas del autor (salen del codigo del juego y no se reparten): puede haber bajadas en combates cargados.";
     Oct o = haceZip(z, [](float x) { av(5, x); }); const Txt vpk = sal + "/FightiesVita.vpk"; escribeArchivo(vpk + ".tmp", o.data(), o.size()); remove(vpk.c_str()); if (rename((vpk + ".tmp").c_str(), vpk.c_str())) throw Aviso{"No se puede escribir " + vpk}; av(5, 1);
-    escribeArchivo(sal + "/LEEME.txt", LEE, sizeof LEE - 1); unsigned s = (GetTickCount() - t0) / 1000;
-    di("\n\n  LISTO en %u min %02u s.\n  Queda en: %s\n  Los pasos para la Vita estan en LEEME.txt.\n", s / 60, s % 60, sal.c_str()); if (pausa) ShellExecuteA(nullptr, "open", sal.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+    { std::vector<char> t(sizeof LEE + lleva.size() + 8); int k = snprintf(t.data(), t.size(), LEE, lleva.c_str()); escribeArchivo(sal + "/LEEME.txt", t.data(), (size_t)k); } unsigned s = (GetTickCount() - t0) / 1000;
+    di("\n\n  LISTO en %u min %02u s.\n  Queda en: %s\n  Los pasos para la Vita estan en LEEME.txt.\n\n  %s\n", s / 60, s % 60, sal.c_str(), lleva.c_str()); if (pausa) ShellExecuteA(nullptr, "open", sal.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
 }
 int main(int n, char** v) {
     SetConsoleOutputCP(CP_UTF8); SetConsoleCP(CP_UTF8); t0 = GetTickCount(); int r = 0;

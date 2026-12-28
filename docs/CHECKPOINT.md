@@ -1,6 +1,6 @@
 # Checkpoint (28-12-2026)
 
-**En curso:** convertidor de un solo archivo, `build/conversor/FightiesConversor.exe` (0.2.0-alpha, publicado). Su VPK
+**En curso:** convertidor de un solo archivo, `build/conversor/FightiesConversor.exe` (0.2.1-alpha, publicado). Su VPK
 ya se ha visto en la 73. Falta el VPK que se convierte solo y bajar el dibujo en combates cargados. No hay consolas reservadas.
 
 - **Versión:** 0.1.0-alpha. En GitHub va solo el convertidor; el VPK lleva lógica traducida y es personal.

@@ -3,6 +3,9 @@
 `FightiesConversor.exe` hace el VPK y los datos desde la copia de Mac de cada persona, sin instalar nada. Tarda segundos.
 
 ## Qué lleva dentro
+Imágenes propias opcionales: carpeta `imagenes` junto al programa o `--imagenes CARPETA` (`icon0` 128x128, `pic0` 960x544, `bg` 840x500,
+`startup` 280x158); el programa las pasa a PNG de 8 bits (`imagenes.cpp`).
+
 El motor ya compilado, con un **hueco vacío** donde va la lógica del juego, y las letras libres. Nada del juego. Los atajos privados tampoco van.
 
 ## Qué hace
