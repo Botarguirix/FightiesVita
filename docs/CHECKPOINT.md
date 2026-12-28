@@ -3,7 +3,7 @@
 **En curso:** VPK que se convierte solo (`tools/autoconv`, `build/autoconv/FightiesVita-0.3.0-alpha.vpk`). Probado en Vita3K y en la 73 (✅). Publicado como 0.3.0-alpha con el
 convertidor de PC.
 
-- **Versión:** 0.1.0-alpha. En GitHub va solo el convertidor; el VPK lleva lógica traducida y es personal.
+- **Versión:** 0.3.0-alpha. En GitHub van el VPK que se prepara solo (sin nada del juego) y el convertidor de PC; el juego preparado es personal.
 - **Copias personales en este PC** (ignoradas por git): `work/fighties_manual.vpk` (la de jugar, con ONLINE), `work/fighties_pruebas.vpk` y el
   zip para otra Vita en `build/zip_vita/`.
 - **En las consolas:** el «Fighties» normal de la 73, la 76 y la 79 es la versión anterior, sin ONLINE ni el sonido nuevo. «Fighties Pruebas»
