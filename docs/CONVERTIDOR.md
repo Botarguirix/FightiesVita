@@ -23,3 +23,19 @@ JUEGO=RUTA/Fighties.app bash tools/conversor/haz.sh  # build/conversor/FightiesC
 ```
 `haz.sh` convierte una vez para saber la huella que debe salir y la guarda en el programa. Si cambia el tamaño del código, cambian los
 dos números de `plantilla.py` en ambos guiones; si no cabe, el programa lo dice y para.
+
+## VPK que se convierte solo en la Vita (0.3.0)
+
+`tools/autoconv`: `eboot.bin` es un programa pequeño y `motor.bin` el motor con el hueco vacío. La persona copia `Fighties.app` (edición de Mac)
+en `ux0:data/fighties/`. La primera vez comprueba los SHA-256, prepara los datos, traduce, rellena el hueco, comprueba la huella y deja
+`juego.bin` en la carpeta de la app (antes hay que hacer `sceAppMgrUmount("app0:")`); después solo abre `juego.bin`. No lleva nada del juego.
+
+```
+bash tools/conversor/motor.sh && bash tools/conversor/haz.sh && bash tools/autoconv/haz.sh   # build/autoconv/FightiesVita-0.3.0-alpha.vpk
+```
+
+🖥️ Vita3K: 96 s, 170 archivos de datos y `juego.bin` idénticos a los del PC, el juego a 60 y el segundo arranque directo.
+
+✅ Vita 73 (28-12, 444/222 MHz): convirtió desde cero en 285 s, `game.vsd`, `ext.tsv` y la huella de `juego.bin` iguales a los del PC, menú y combate
+correctos (58,7 FPS de media, bajadas a 52; audio 0,8 ms; heap del juego 59 MB) y el segundo arranque directo. Pide 200 MB de heap con
+`ATTRIBUTE2=12` (pico visto 141 MB).

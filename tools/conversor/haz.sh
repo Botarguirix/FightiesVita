@@ -2,9 +2,9 @@
 # FightiesConversor.exe a partir del motor con hueco (build/plantilla/eboot_plantilla.bin). Todo sale en build/conversor.
 #   haz.sh             programa, con la comprobacion del resultado (convierte una vez para saber la huella)
 # Necesita MSYS2 UCRT64 y VitaSDK (solo quien lo compila; quien lo usa no necesita nada).
-set -e; cd "$(dirname "$0")/../.."; export PATH=/c/msys64/ucrt64/bin:/c/vitasdk/bin:$PATH; O=build/conversor; mkdir -p $O; V=${VERSION:-0.2.1-alpha}; AQ=tools/conversor
+set -e; cd "$(dirname "$0")/../.."; export PATH=/c/msys64/ucrt64/bin:/c/vitasdk/bin:$PATH; O=build/conversor; mkdir -p $O; V=${VERSION:-0.3.0-alpha}; AQ=tools/conversor
 python $AQ/plantilla.py $O 15029248 174592
-vita-mksfoex -s APP_VER=00.03 -s TITLE_ID=FIGH00001 "Fighties" $O/param.sfo
+vita-mksfoex -s APP_VER=00.04 -s TITLE_ID=FIGH00001 "Fighties" $O/param.sfo
 A=(); for f in runner/vita/fuentes/*; do A+=(-a "$f=fuentes/$(basename "$f")"); done
 rm -f $O/plantilla.vpk; vita-pack-vpk -s $O/param.sfo -b build/plantilla/eboot_plantilla.bin "${A[@]}" -a runner/vita/sce_sys/livearea/contents/template.xml=sce_sys/livearea/contents/template.xml $O/plantilla.vpk
 cat > $O/app.manifest <<'M'

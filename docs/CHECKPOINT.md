@@ -1,7 +1,7 @@
 # Checkpoint (28-12-2026)
 
-**En curso:** convertidor de un solo archivo, `build/conversor/FightiesConversor.exe` (0.2.1-alpha, publicado). Su VPK
-ya se ha visto en la 73. Falta el VPK que se convierte solo y bajar el dibujo en combates cargados. No hay consolas reservadas.
+**En curso:** VPK que se convierte solo (`tools/autoconv`, `build/autoconv/FightiesVita-0.3.0-alpha.vpk`). Probado en Vita3K y en la 73 (✅). Publicado como 0.3.0-alpha con el
+convertidor de PC.
 
 - **Versión:** 0.1.0-alpha. En GitHub va solo el convertidor; el VPK lleva lógica traducida y es personal.
 - **Copias personales en este PC** (ignoradas por git): `work/fighties_manual.vpk` (la de jugar, con ONLINE), `work/fighties_pruebas.vpk` y el

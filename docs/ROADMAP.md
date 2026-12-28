@@ -136,6 +136,7 @@ Existe también Linux (362813, manifiesto 3220646162881039128: descarga 41,3 MB)
 - 🖥️ (27-12) Convertidor de doble clic (`CONVERTIR.bat`) y paquete público con lista cerrada (`tools/haz_publico.py`)
 - ✅ (28-12) Convertidor sin instalar nada y traductor directo de x86 a ARM: hechos y publicados (detalle en [CONVERTIDOR.md](CONVERTIDOR.md)).
 - 🖥️ (28-12) 0.2.1: acepta imágenes propias para icono y LiveArea y dice qué lleva el VPK. Imágenes vistas solo en PC: ⬜ en la Vita
+- 🖥️ (28-12) VPK que se convierte solo en la Vita (`tools/autoconv`, 0.3.0, sin publicar): probado en Vita3K. ✅ En la Vita 73: 285 s desde cero, combate de 3 a 58,7 FPS de media
 - ⬜ Decidir la licencia
 
 ## Cambios respecto al original

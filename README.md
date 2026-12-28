@@ -11,11 +11,12 @@
 Port nativo de **Fighties** para PS Vita: un motor propio en C++ con vitaGL, no un emulador. Los datos y la lógica del juego salen
 de **tu copia legal**; aquí no hay nada del juego.
 
-**Versión 0.2.1-alpha** · Title ID `FIGH00001` · Estado: alfa, en desarrollo.
+**Versión 0.3.0-alpha** · Title ID `FIGH00001` · Estado: alfa, en desarrollo.
 
 - ✅ Visto en la Vita (444/222 MHz, con botones automáticos): título a 60, combate de 3 a unos 58,5 FPS de media con bajadas a 54, y
   el modo ONLINE del juego entre dos consolas por Wi-Fi local (casi siempre a 60, con bajadas a 46 en la que se une).
 - ✅ El VPK que hace el convertidor (mismo motor desde la 0.2.0), en la Vita: dos combates de 3, con 59,7 y 58,4 FPS de media; en el segundo, unos segundos a 47-56.
+- ✅ El VPK que se prepara solo, en la Vita: 285 s desde cero, segundo arranque directo y combate de 3 a 58,7 FPS de media.
 - 🖥️ Visto solo en Vita3K o PC: supervivencia, tutorial, tienda, grúa, editor de niveles, LiveArea y partidas de 3 y 4.
 - ⬜ Sin probar en la Vita con esta versión: online, todos los modos, una hora seguida de juego, oír el sonido y una partida en línea completa.
 
@@ -64,19 +65,28 @@ Get-FileHash "Fighties.app\Contents\MacOS\Fighties" -Algorithm SHA256
 
 ### Instalación
 
-En [Releases](https://github.com/Botarguirix/FightiesVita/releases) está `FightiesConversor.exe`, no un VPK: el VPK lleva la lógica del
-juego traducida, así que cada persona genera el suyo en su PC. **No hay que instalar nada más** y tarda menos de un minuto.
+En [Releases](https://github.com/Botarguirix/FightiesVita/releases) hay dos formas. Las dos usan la edición de **Mac** de tu copia de Steam
+(tabla de arriba) y ninguna descarga ni envía nada.
 
-1. Consigue la edición de **Mac** de tu copia de Steam (tabla de arriba).
-2. Arrastra la carpeta `Fighties.app` encima de `FightiesConversor.exe`. No descarga ni envía nada. El programa no está firmado: si Windows avisa, «Más información» y «Ejecutar de todas formas».
+**A. El VPK que se prepara solo en la Vita** (`FightiesVita-0.3.0-alpha.vpk`, sin nada del juego):
 
-**Tu icono y LiveArea (opcional):** antes de arrastrar, crea junto al programa una carpeta `imagenes` con `icon0`, `pic0`, `bg` y
-`startup` (PNG o JPG, cualquier tamaño; `bg` y `startup` van juntas).
+1. Instálalo con VitaShell.
+2. Copia tu carpeta `Fighties.app` dentro de `ux0:data/fighties/`.
+3. Abre el juego. La primera vez se prepara solo (unos 5 minutos en una PCH-1000); las siguientes abre directo. Después puedes borrar
+   `ux0:data/fighties/Fighties.app`.
 
-**Qué lleva tu VPK:** el motor, la lógica del juego traducida de tu copia y las letras libres. No lleva las dos aceleraciones privadas del
-autor. El programa lo dice al terminar y lo deja escrito en `LEEME.txt`.
-3. Se crea la carpeta `Fighties para la Vita`. Copia su carpeta `data` a `ux0:` e instala `FightiesVita.vpk` con VitaShell.
-   Al actualizar, no borres `ux0:data/fighties/save`: ahí están tus partidas.
+Sale sin icono ni LiveArea propios. Al instalar una versión nueva se vuelve a preparar.
+
+**B. En el PC** (`FightiesConversor.exe`, menos de un minuto):
+
+1. Arrastra la carpeta `Fighties.app` encima del programa. No está firmado: si Windows avisa, «Más información» y «Ejecutar de todas formas».
+2. Se crea la carpeta `Fighties para la Vita`. Copia su carpeta `data` a `ux0:` e instala su `FightiesVita.vpk` con VitaShell.
+
+Con esta puedes poner **tu icono y LiveArea**: antes de arrastrar, crea junto al programa una carpeta `imagenes` con `icon0`, `pic0`, `bg` y
+`startup` (PNG o JPG; `bg` y `startup` van juntas).
+
+**Qué lleva el juego preparado (A o B):** el motor, la lógica traducida de tu copia y las letras libres. No lleva las dos aceleraciones
+privadas del autor. Es **solo para ti: no lo compartas**. Al actualizar, no borres `ux0:data/fighties/save`: ahí están tus partidas.
 
 Cómo funciona: [docs/CONVERTIDOR.md](docs/CONVERTIDOR.md).
 
@@ -156,10 +166,11 @@ lenta.
 Native PS Vita port of **Fighties**: a custom C++ engine using vitaGL, not an emulator. Game data and logic come from **your own legal
 copy**; this repository contains nothing from the game.
 
-**Version 0.2.1-alpha** · Title ID `FIGH00001` · Alpha, in development.
+**Version 0.3.0-alpha** · Title ID `FIGH00001` · Alpha, in development.
 
 - ✅ Seen on a real Vita (444/222 MHz, scripted input): title at 60, 3-fighter match averaging about 58.5 FPS with dips to 54, and the
   game's own ONLINE mode between two consoles over local Wi-Fi (mostly 60, dips to 46 on the joining console).
+- ✅ Self-converting VPK on a real Vita: 285 s from scratch, direct second start, 3-fighter match averaging 58.7 FPS.
 - 🖥️ Seen only on Vita3K or PC: survival, tutorial, shop, crane game, level editor, LiveArea and 3–4 player matches.
 - ✅ The VPK built by the converter, on a real Vita: two 3-fighter matches averaging 59.7 and 58.4 FPS (a few seconds at 47–56 in the second).
 - ⬜ Not tested on a real Vita with this version: online, every mode, long sessions, sound by ear, a full online match to the end.
@@ -178,9 +189,15 @@ protected by Steam; this project does not touch that protection and uses the off
 **Controls:** ✕ jump/accept · □ normal attack · ○ special/back · L roll (adds an AI opponent in character select) · R dash · START pause ·
 SELECT+L+R mods menu.
 
-**Install:** [Releases](https://github.com/Botarguirix/FightiesVita/releases) has `FightiesConversor.exe`, not a VPK. Nothing else to
-install: drop your Mac `Fighties.app` folder on it (it downloads and sends nothing). In the new `Fighties para la Vita` folder, copy `data`
-into `ux0:` and install `FightiesVita.vpk` with VitaShell. When updating, keep `ux0:data/fighties/save`.
+**Install:** [Releases](https://github.com/Botarguirix/FightiesVita/releases) offers two ways. Both use the **Mac** edition of your own Steam
+copy and neither downloads or sends anything.
+
+- **A. Self-converting VPK** (`FightiesVita-0.3.0-alpha.vpk`, no game content): install it with VitaShell, copy your `Fighties.app` folder
+  into `ux0:data/fighties/` and launch. The first run prepares everything (about 5 minutes on a PCH-1000); later runs start directly.
+  No custom icon or LiveArea. Installing a new version converts again.
+- **B. On the PC** (`FightiesConversor.exe`): drop `Fighties.app` on it, copy the resulting `data` folder into `ux0:` and install the VPK.
+
+The prepared game contains your translated game logic: **personal use only**. When updating, keep `ux0:data/fighties/save`.
 
 **Your own icon and LiveArea (optional):** put an `imagenes` folder next to the program with `icon0`, `pic0`, `bg` and `startup` (PNG or
 JPG; `bg` and `startup` go together). The converter states what your VPK contains: engine, the logic translated from your copy and free
