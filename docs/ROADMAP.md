@@ -1,6 +1,6 @@
 # Fighties PS Vita: ROADMAP
 
-Actualizado: 27-12-2026. **Estado: repasado en Vita3K; en la Vita, título y combate de 3 a 60, con bajadas a 54. Lo nuevo del 25-12 (arranque, MODS, LiveArea y red) falta verlo en la consola.**
+Actualizado: 27-12-2026. Versión 0.1.0-alpha. Para seguir: [CHECKPOINT.md](CHECKPOINT.md). **Estado: repasado en Vita3K; en la Vita, título y combate de 3 a 60, con bajadas a 54. ONLINE del propio juego entre dos Vitas y sonido por debajo de 1 ms, vistos el 27-12. Faltan el combate de 4, todos los modos y la sesión de 60 minutos.**
 
 Leyenda: ✅ visto en la Vita · 🖥️ solo en PC (incluye Vita3K) · ⬜ pendiente · ⚠️ estimación sin medir
 
@@ -104,14 +104,14 @@ Existe también Linux (362813, manifiesto 3220646162881039128: descarga 41,3 MB)
   ⚠️ Hasta `pgotodo` el registro solo apuntaba los segundos por debajo de 58, así que las medias de «compacto» y «pgomotor» son peores que la realidad. Desde `todo2` se apuntan todos cuando hay guion
 - ✅ Combates de 3 (dos escenarios, 24 y 40 s) a 60 pasos/s y 444 MHz; el A baja a 54 en sus dos últimos segundos. Núcleo 0 hasta el 94 %, los demás por debajo del 21 %. 10 imágenes y 200 huellas idénticas en PC
 - Compilar la lógica con perfil no aporta nada medible; pintar los bloques directos, sí
-- ⬜ Audio: 0,8-0,9 ms por frame, con momentos de 3,2 (objetivo < 1)
+- ✅ Audio: 0,49-0,85 ms por frame en la 73 (27-12; antes 0,8-0,9 con momentos de 3,2)
 - Rehacer el perfil: `tools/archivos_calientes.py`, `tools/pgo_lib.sh gen`, `-DVS_PGO=gen` en `build/vita_pgo`, jugar un guion en Vita3K, `tools/une_perfil.py`, y lo mismo con `usa`
 - Medidas comparables: `0 semilla 7` en `guion.txt` fija el azar
 - ✅ Título a 60 pasos/s (dibujo 1,6 ms; antes 8,9)
 - ⬜ [CPU-bound] Combate de 4 y momentos con muchos efectos: sin medir; margen de 1-3 ms
 - ⬜ [CPU-bound] Montar el escenario congela ~0,65 s (dentro de una pantalla de carga: decidir si importa)
 - ✅ Memoria de vídeo con las láminas compactadas: 65 MB en 32 láminas; libres 13 MB de VRAM, 23 de RAM y 26 de phycont (Vita 79)
-- ⬜ Audio: 0,9-2,2 ms por frame (objetivo < 1 ms); falta oírlo
+- ⬜ Audio: falta oírlo
 - ⬜ Combate de 4 a la velocidad elegida, sin caídas
 - ⬜ Todos los modos y sesión de 60 minutos
 - 🖥️ Menú MODS (SELECT + L + R) con el estilo del juego: Wi-Fi, rendimiento, letra y tamaño. ✅ (25-12, Vitas 73 y 76) Se abre y empareja las dos consolas
@@ -123,15 +123,19 @@ Existe también Linux (362813, manifiesto 3220646162881039128: descarga 41,3 MB)
 - 🖥️ (27-12) **Modo ONLINE del propio juego** (VERSUS y SURVIVAL > ONLINE > CREATE / JOIN) por Wi-Fi local, sin MODS y sin reabrir. `runner/src/lobby.cpp` hace de Steam; el anfitrión simula y manda el estado. PC: combates de 2, 3 y 4 con todos moviéndose, 5 % de pérdida, SURVIVAL de 2, y salida del anfitrión (aviso y vuelta al menú). Vita3K: combates de 2 y 4
   - Vita3K, dos copias, combate: 55-61 FPS en la primera prueba y 44-62 en la última, con otra carga del PC sin medir; heap 49 MB, audio 0,27-0,34 ms por frame. Con cuatro copias el PC se satura y los FPS no valen
   - Envíos agrupados por paso: con 3 jugadores en PC, de 14 envíos por paso a unos 160 por segundo
-  - ⬜ En la Vita: encontrarse solas, nombre de la consola en la lista, aviso sin Wi-Fi y coste de los envíos. ⬜ Fin de un combate completo y revancha. ⬜ Decidir si se quita el Wi-Fi de MODS
+  - ✅ (27-12, Vitas 73 y 79, 444/222 MHz, mandos con guion automático) Se encuentran solas, la lista muestra el nombre de la consola y juegan dos combates de VERSUS. En el largo (~105 s de pelea): anfitrión 59-61 FPS (lógica 6 ms, dibujo 5 ms, núcleo 0 al 72 %); invitado casi siempre 60, con dos segundos a 46 (dibujo 10 ms, picos de 17; núcleo 0 al 79 %). Demás núcleos < 25 %, heap 59 MB, audio 0,49-0,82 ms por frame. Imagen casi igual en las dos. Las fotos de la prueba bajan los FPS: no contarlas
+  - ⬜ [CPU-bound] El dibujo del invitado cuesta el doble que el del anfitrión: ver qué hace al leer los mensajes
+  - ⬜ En la Vita: aviso sin Wi-Fi y SURVIVAL en línea. ⬜ Fin de un combate completo y revancha. ⬜ Decidir si se quita el Wi-Fi de MODS
   - Pruebas: `tools/sala_pc.py` y `tools/sala_v3k.py`
 - ⬜ Red con 3 y 4 Vitas, y partida con personas a los mandos
 - ✅ (25-12, Vitas 73 y 76) Dos VPK del mismo programa (`tools/dos_vpk.py`): **manual** (`work/fighties_manual.vpk`, icono «Fighties»), sin nada automático, y **pruebas** (`work/fighties_pruebas.vpk`, icono «Fighties Pruebas», FIGH00002), que admite guiones. Los dos usan los mismos datos. Instalados en la 73, la 76 y la 79; el manual abre a 60 y no se mueve solo. El de pruebas, 🖥️ Vita3K
-- 🖥️ (27-12) Sonido a la mitad de coste: la música se lee entera a memoria en el hilo cargador (≤ 1,3 MB) y se mezcla por bloques. Mismo combate en Vita3K, a partir del primer tramo: 0,44-1,00 → 0,28-0,42 ms por frame. Resultado idéntico byte a byte (`tools/prueba_audio.sh`). El primer tramo tras arrancar aún tiene un parón largo en Vita3K, antes y después del cambio. ⬜ Medir en la Vita: VPK `work/ab/despues.vpk`
+- 🖥️ (27-12) Sonido a la mitad de coste: la música se lee entera a memoria en el hilo cargador (≤ 1,3 MB) y se mezcla por bloques. Mismo combate en Vita3K, a partir del primer tramo: 0,44-1,00 → 0,28-0,42 ms por frame. Resultado idéntico byte a byte (`tools/prueba_audio.sh`). El primer tramo tras arrancar aún tiene un parón largo en Vita3K, antes y después del cambio. ✅ (27-12, Vita 73, 444/222 MHz) Mismo combate de 3: de 0,75-3,22 a 0,49-0,85 ms por frame (objetivo < 1, cumplido); pelea a 58,5 FPS de media, heap 59 MB. ⬜ Oírlo
 - ⬜ `tools/red_mixta.py` (Vitas y copias de PC en una partida): aún no ha conseguido juntar a los cuatro. Usarlo solo con el VPK de pruebas
 - 🖥️ (27-12) Conversor para PC en un paso (`tools/convertir_datos.py RUTA/Fighties.app SALIDA`): desde una copia limpia del repositorio da los mismos datos que usa la consola (170 archivos, solo cambia el texto de una marca). La lógica generada también es la misma, sin los tres atajos privados
 - 🖥️ (27-12) VPK compilado entero desde una copia limpia, siguiendo los pasos del README: en Vita3K arranca y juega un combate de 3 a ~60 FPS; heap 49 MB, audio 0,23-0,33 ms por frame. Prueba cortada a los 100 s, sin llegar a los resultados
-- ⬜ Publicación: conversor sin instalar MSYS2 ni VitaSDK, y decidir la licencia
+- 🖥️ (27-12) Convertidor de doble clic (`CONVERTIR.bat`) y paquete público con lista cerrada (`tools/haz_publico.py`)
+- ⬜ (en curso, aprobado el 27-12) Convertidor sin instalar nada, como el de Rivals (`RivalsVita/tools/directo`): traductor directo de x86 a ARM. Primero medir si aguanta 60; si no, se para. Después, programa de Windows y VPK que se convierte solo
+- ⬜ Decidir la licencia
 
 ## Cambios respecto al original
 - Láminas DXT1: en el PC cambia menos del 0,6 % de los puntos de la imagen y no se aprecia a simple vista. Para volver: `tex/` y `game.vsd` de `work/datos/vsdata`.

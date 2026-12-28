@@ -11,13 +11,12 @@
 Port nativo de **Fighties** para PS Vita: un motor propio en C++ con vitaGL, no un emulador. Los datos y la lógica del juego salen
 de **tu copia legal**; aquí no hay nada del juego.
 
-**Versión 0.1.0-alpha** · Title ID `FIGH00001` · Estado: en pruebas.
+**Versión 0.1.0-alpha** · Title ID `FIGH00001` · Estado: alfa, en desarrollo.
 
-- ✅ Visto en la Vita (444/222 MHz, versión del 25-12-2026 por la mañana): título a 60 y combate de 3 a 58,5–59,6 pasos por
-  segundo, con bajadas a 54.
-- 🖥️ Visto solo en Vita3K o PC: supervivencia, tutorial, tienda, grúa, editor de niveles, menú de mods, LiveArea y juego en red de
-  2 a 4 consolas.
-- ⬜ Falta en la Vita: combate de 4, la red entre consolas reales, una hora seguida de juego y oír el sonido.
+- ✅ Visto en la Vita (444/222 MHz, con botones automáticos): título a 60, combate de 3 a unos 58,5 FPS de media con bajadas a 54, y
+  el modo ONLINE del juego entre dos consolas por Wi-Fi local (casi siempre a 60, con bajadas a 46 en la que se une).
+- 🖥️ Visto solo en Vita3K o PC: supervivencia, tutorial, tienda, grúa, editor de niveles, LiveArea y partidas de 3 y 4.
+- ⬜ Sin probar en la Vita: combate de 4, todos los modos, una hora seguida de juego, oír el sonido y una partida en línea completa.
 
 El detalle está en [docs/ROADMAP.md](docs/ROADMAP.md).
 
@@ -64,7 +63,20 @@ Get-FileHash "Fighties.app\Contents\MacOS\Fighties" -Algorithm SHA256
 
 ### Instalación
 
-Aún no hay versión descargable: hay que compilarlo con tu copia. Los datos van así:
+En [Releases](https://github.com/Botarguirix/FightiesVita/releases) está el **convertidor**, no un VPK: el VPK lleva la lógica del
+juego traducida, así que cada persona genera el suyo en su PC.
+
+1. Instala en Windows, en estas mismas carpetas:
+   - Python 3 y numpy (`py -3 -m pip install numpy`).
+   - [MSYS2](https://www.msys2.org) en `C:\msys64`, y en su terminal UCRT64:
+     `pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-zlib`
+   - [VitaSDK](https://vitasdk.org) en `C:\vitasdk`, con sus bibliotecas (vitaGL, vitaShaRK, libvorbis…).
+2. Consigue la edición de **Mac** de tu copia de Steam (tabla de arriba).
+3. Descomprime el convertidor en una ruta corta, abre `CONVERTIR.bat` y arrastra la carpeta `Fighties.app`. Si se corta, vuelve a
+   abrirlo y sigue.
+4. En `work/para_la_vita/` quedan el VPK y la carpeta de datos: copia `fighties` a `ux0:data/` e instala el VPK con VitaShell.
+
+Los datos van así:
 
 ```
 ux0:data/fighties/Fighties   ejecutable de Mac
@@ -89,11 +101,12 @@ ux0:data/fighties/save/      tus partidas (se crea sola)
 Editor de niveles: el stick mueve el puntero, un dedo pone y dos dedos borran.
 La imagen se rehace con `python -I tools/make_controls.py`.
 
-**De 2 a 4 consolas:** todas en la misma red Wi-Fi, con la misma compilación. En MODS, elegid el mismo número de Vitas en todas.
+**De 2 a 4 consolas:** todas en la misma red Wi-Fi, con la misma compilación. Dentro del juego, VERSUS > ONLINE: una crea la sala
+(CREATE) y las demás entran (JOIN). También se puede desde MODS, eligiendo el mismo número de Vitas en todas.
 
 ### Compilar
 
-Necesitas Windows con MSYS2 (UCRT64: gcc, binutils, cmake, ninja, SDL2 y vorbis), Python 3 con numpy y VitaSDK en `C:/vitasdk`.
+Lo normal es usar `CONVERTIR.bat`. A mano, necesitas Windows con MSYS2 (UCRT64: gcc, binutils, cmake, ninja, SDL2 y vorbis), Python 3 con numpy y VitaSDK en `C:/vitasdk`.
 En Git Bash, desde la carpeta del repositorio:
 
 ```bash
@@ -139,11 +152,12 @@ lenta.
 Native PS Vita port of **Fighties**: a custom C++ engine using vitaGL, not an emulator. Game data and logic come from **your own legal
 copy**; this repository contains nothing from the game.
 
-**Version 0.1.0-alpha** · Title ID `FIGH00001` · Work in progress.
+**Version 0.1.0-alpha** · Title ID `FIGH00001` · Alpha, in development.
 
-- ✅ Seen on a real Vita (444/222 MHz): title screen at 60, 3-fighter match at 58.5–59.6 steps per second with dips to 54.
-- 🖥️ Seen only on Vita3K or PC: survival, tutorial, shop, crane game, level editor, mods menu, LiveArea and 2–4 console network play.
-- ⬜ Not yet tested on a real Vita: 4-fighter matches, network play and long sessions.
+- ✅ Seen on a real Vita (444/222 MHz, scripted input): title at 60, 3-fighter match averaging about 58.5 FPS with dips to 54, and the
+  game's own ONLINE mode between two consoles over local Wi-Fi (mostly 60, dips to 46 on the joining console).
+- 🖥️ Seen only on Vita3K or PC: survival, tutorial, shop, crane game, level editor, LiveArea and 3–4 player matches.
+- ⬜ Not tested on a real Vita: 4-fighter matches, every mode, long sessions, sound by ear, a full online match to the end.
 
 **100% vibecoded:** all code, tools, tests and documentation were written by an AI with Claude Code: **Claude Opus 5.6** (main model),
 **Claude Sonnet 5.6** and **Claude Haiku 5.5** (specific tasks). The user directs and tests on the console. Expect unreviewed mistakes.
@@ -159,5 +173,7 @@ protected by Steam; this project does not touch that protection and uses the off
 **Controls:** ✕ jump/accept · □ normal attack · ○ special/back · L roll (adds an AI opponent in character select) · R dash · START pause ·
 SELECT+L+R mods menu.
 
-**Build and install:** there is no download yet; follow the commands in [Compilar](#compilar). The full process has not been tested on a
-clean PC.
+**Build and install:** [Releases](https://github.com/Botarguirix/FightiesVita/releases) has the **converter**, not a VPK. Install Python 3
+with numpy, MSYS2 (UCRT64 gcc, cmake, ninja, zlib) in `C:\msys64` and VitaSDK with its libraries in `C:\vitasdk`. Run `CONVERTIR.bat` and
+drop your Mac `Fighties.app` on it. Then copy `work/para_la_vita/ux0_data/fighties` to `ux0:data/` and install the VPK with VitaShell.
+Not tested on a clean PC.
